@@ -1,0 +1,66 @@
+name: Publish portfolio to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download the public portfolio
+        run: |
+          curl --fail --location --retry 3 --output portfolio.zip https://github.com/jihoon031214/jihoon-portfolio/releases/latest/download/jihoon-portfolio.zip
+          unzip -q portfolio.zip -d public
+      - name: Set the home page and links for the account domain
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          site = Path('public')
+          project_path = '/jihoon-portfolio/'
+          entry = site / 'index.html'
+          previous_home = site / 'a/index.html'
+          redirect_to_root = entry.read_text(encoding='utf-8').replace(project_path + 'a/', '/')
+
+          for path in site.rglob('*'):
+              if not path.is_file() or path.suffix not in {'.html', '.css', '.js', '.json'} or 'pdfjs' in path.parts:
+                  continue
+              original = path.read_text(encoding='utf-8')
+              content = original.replace(project_path, '/')
+              if path.suffix == '.html':
+                  content = re.sub(r'''/a/(?=[?#"'])''', '/', content)
+                  content = content.replace('/?feedback=11', '/')
+              if path == site / 'a/app.js':
+                  assert "const homePath = '/a/';" in content
+                  content = content.replace("const homePath = '/a/';", "const homePath = '/';")
+              if content != original:
+                  path.write_text(content, encoding='utf-8')
+
+          home = previous_home.read_text(encoding='utf-8')
+          assert 'id="hero-title"' in home
+          entry.write_text(home, encoding='utf-8')
+          previous_home.write_text(redirect_to_root, encoding='utf-8')
+          PY
+      - name: Upload site files
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
