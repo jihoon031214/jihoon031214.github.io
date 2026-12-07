@@ -38,6 +38,11 @@ jobs:
           previous_home = site / 'a/index.html'
           redirect_to_root = entry.read_text(encoding='utf-8').replace(project_path + 'a/', '/')
 
+          footer_start = '<footer class="footer">'
+          footer_identity = '<p>문지훈 · 디지털미디어디자인 · 기획</p>'
+          footer_note = '<small class="footer-display-note">1920 × 1080px 화면에 최적화되어 있습니다.</small>'
+          footer_style = '.footer-display-note{display:block;margin-top:3px;font-size:.75rem;line-height:1.5}'
+
           for path in site.rglob('*'):
               if not path.is_file() or path.suffix not in {'.html', '.css', '.js', '.json'} or 'pdfjs' in path.parts:
                   continue
@@ -46,6 +51,11 @@ jobs:
               if path.suffix == '.html':
                   content = re.sub(r'''/a/(?=[?#"'])''', '/', content)
                   content = content.replace('/?feedback=11', '/')
+                  if footer_start + footer_identity in content:
+                      content = content.replace(footer_start + footer_identity, footer_start + '<div>' + footer_identity + footer_note + '</div>')
+                      content = content.replace('href="/base.css"', 'href="/base.css?v=footer-resolution-1"')
+              if path == site / 'base.css' and footer_style not in content:
+                  content = content.rstrip() + '\n' + footer_style + '\n'
               if path == site / 'a/app.js':
                   assert "const homePath = '/a/';" in content
                   content = content.replace("const homePath = '/a/';", "const homePath = '/';")
