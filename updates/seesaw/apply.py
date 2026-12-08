@@ -18,7 +18,7 @@ listing = listing[:last_card_end] + card + listing[last_card_end:]
 
 def update_totals(html):
     html = re.sub(r"전체 (\d+)개 프로젝트", lambda m: f"전체 {int(m[1]) + 1}개 프로젝트", html)
-    return re.sub(r"열람 항목 (\d+)개", lambda m: f"열람 항목 {int(m[1]) + 3}개", html)
+    return re.sub(r"열람 항목 (\d+)개", lambda m: f"열람 항목 {int(m[1]) + 2}개", html)
 
 listing = listing.replace(
     "서비스 기획부터 화면 설계까지, 각 작업의 과정과 문서를 모았습니다.",
