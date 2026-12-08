@@ -3,7 +3,7 @@ name: Publish portfolio to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/publish-pages.yml', 'updates/seesaw/**']
+    paths: ['.github/workflows/publish-pages.yml', 'updates/seesaw/**', 'updates/documents/**']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,8 @@ jobs:
           unzip -q portfolio.zip -d public
       - name: Add the SEESAW portfolio project
         run: python3 updates/seesaw/apply.py public
+      - name: Update approved resume and self introduction
+        run: python3 updates/documents/apply.py public
       - name: Set the home page and links for the account domain
         run: |
           python3 - <<'PY'
