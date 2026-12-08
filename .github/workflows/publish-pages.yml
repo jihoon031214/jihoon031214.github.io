@@ -3,7 +3,7 @@ name: Publish portfolio to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/publish-pages.yml']
+    paths: ['.github/workflows/publish-pages.yml', 'updates/seesaw/**']
   workflow_dispatch:
 
 permissions:
@@ -22,10 +22,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
       - name: Download the public portfolio
         run: |
           curl --fail --location --retry 3 --output portfolio.zip https://github.com/jihoon031214/jihoon-portfolio/releases/latest/download/jihoon-portfolio.zip
           unzip -q portfolio.zip -d public
+      - name: Add the SEESAW portfolio project
+        run: python3 updates/seesaw/apply.py public
       - name: Set the home page and links for the account domain
         run: |
           python3 - <<'PY'
