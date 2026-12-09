@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta name="description" content="REMNANT의 SEESAW 뮤직비디오 본편을 포트폴리오 안에서 감상하세요.">
+  <title>SEESAW 뮤직비디오 본편 — 다음? 있지훈!</title>
+  <link rel="preload" href="/assets/pretendard-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/base.css?v=footer-resolution-1">
+  <style>
+    .mv-page { min-height: 100svh; padding: clamp(120px, 10vw, 168px) var(--gutter) 72px; }
+    .mv-page .mv-back { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+    .mv-page .mv-back:hover { color: var(--ink); }
+    .mv-page .eyebrow { color: #2859d6; margin-top: 44px; }
+    .mv-page h1 { margin-top: 12px; font-size: clamp(2.5rem, 4vw, 4.5rem); letter-spacing: -.055em; line-height: 1.2; }
+    .mv-page .mv-intro { margin-top: 18px; color: var(--muted); font-size: clamp(1rem, 1.25vw, 1.25rem); line-height: 1.7; }
+    .mv-frame { margin-top: 42px; aspect-ratio: 16 / 9; width: 100%; background: #101116; overflow: hidden; }
+    .mv-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+    .mv-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; margin-top: 22px; color: var(--muted); font-size: .9375rem; line-height: 1.6; }
+    .mv-actions a { text-decoration: underline; text-underline-offset: 4px; }
+    .mv-actions a:hover { color: var(--ink); }
+    @media (max-width: 680px) {
+      .mv-page { padding-top: 112px; padding-bottom: 48px; }
+      .mv-page .eyebrow { margin-top: 36px; }
+      .mv-frame { margin-top: 30px; }
+    }
+  </style>
+</head>
+<body class="mv-viewer">
+  <a class="skip-link" href="#main">영상으로 바로 가기</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/a/" aria-label="다음? 있지훈! 홈">다음? <strong>있지훈!</strong></a>
+      <nav class="desktop-nav" aria-label="주 메뉴">
+        <a href="/a/">HOME</a>
+        <a href="/a/about/">ABOUT</a>
+        <a href="/a/projects/" aria-current="page">PROJECTS</a>
+        <a href="/a/#contact">CONTACT</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
+    </div>
+  </header>
+  <dialog id="mobile-menu" class="mobile-menu" aria-label="주 메뉴"><nav><a href="/a/">HOME</a><a href="/a/about/">ABOUT</a><a href="/a/projects/" aria-current="page">PROJECTS</a><a href="/a/#contact">CONTACT</a></nav><button type="button" class="menu-close" aria-label="메뉴 닫기">닫기</button></dialog>
+  <main id="main" class="mv-page wrap">
+    <a class="mv-back" href="/a/projects/PRJ-06/#documents" aria-label="SEESAW 프로젝트 상세로 돌아가기">← SEESAW 프로젝트로 돌아가기</a>
+    <p class="eyebrow">PRJ-06 / 뮤직비디오 본편</p>
+    <h1>SEESAW</h1>
+    <p class="mv-intro">REMNANT의 졸업작품 뮤직비디오를 이 페이지에서 감상할 수 있습니다.</p>
+    <div class="mv-frame">
+      <iframe title="SEESAW 뮤직비디오 본편" src="https://drive.google.com/file/d/1RAhRmO_oyaJd5xBSuprFNmqsTjVF8h1u/preview" allow="autoplay; fullscreen" allowfullscreen loading="eager"></iframe>
+    </div>
+    <div class="mv-actions">
+      <span>재생 시간 2분 59초</span>
+      <span>영상이 표시되지 않으면 <a href="https://drive.google.com/file/d/1RAhRmO_oyaJd5xBSuprFNmqsTjVF8h1u/view" target="_blank" rel="noopener noreferrer">원본 열기 ↗</a></span>
+    </div>
+  </main>
+  <script src="/a/app.js?v=6" defer></script>
+</body>
+</html>
