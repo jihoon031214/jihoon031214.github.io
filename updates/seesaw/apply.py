@@ -38,3 +38,14 @@ mv = site / "a/projects/PRJ-06/mv/index.html"
 mv.parent.mkdir(parents=True, exist_ok=True)
 copyfile(assets / "mv.html", mv)
 copyfile(assets / "seesaw-thumbnail.webp", site / "assets/seesaw-thumbnail.webp")
+
+# Apply the KDM case study bundled with this deployment update.
+from subprocess import run
+from sys import executable
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+with TemporaryDirectory() as staging:
+    with ZipFile(assets / "kdm-public.zip") as bundle:
+        bundle.extractall(staging)
+    run([executable, str(Path(staging) / "kdm/apply.py"), str(site)], check=True)
