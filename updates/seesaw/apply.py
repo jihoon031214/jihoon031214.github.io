@@ -62,7 +62,12 @@ markup = markup[:wrapper] + """<a class="a-hero-symbol" href="#about-preview" ar
     <path pathLength="1" d="M0 0L-38 -38"/>
     <path pathLength="1" d="M0 0L-38 38"/>
   </g>
+  <g class="route-light" pointer-events="none">
+    <path stroke="#699aff" stroke-width="11" stroke-dasharray=".15 2"  pathLength="1" d="M118 172C118 99 171 57 248 57C326 57 380 98 380 165C380 229 337 251 290 281C248 308 243 337 243 366C243 414 265 426 304 426L415 426"/>
+    <path stroke="#d6f4ff" stroke-width="6" stroke-dasharray=".06 2"  pathLength="1" d="M118 172C118 99 171 57 248 57C326 57 380 98 380 165C380 229 337 251 290 281C248 308 243 337 243 366C243 414 265 426 304 426L415 426"/>
+  </g>
 </svg></a>""" + markup[after:]
+markup = markup.replace('href="#about-preview" aria-label="소개 살펴보기 · 관찰 설명으로 이동"','href="#planning-process" aria-label="소개 살펴보기 · 기획 과정 다섯 단계로 이동"').replace('id="planning-process" aria-label','id="planning-process" tabindex="-1" aria-label')
 if 'class="route-ink"' in markup and '@keyframes ink-flow' not in markup:
     markup = markup.replace('</head>', """<style>
 @media (prefers-reduced-motion:no-preference) {
@@ -78,68 +83,58 @@ if 'class="route-ink"' in markup and '@keyframes ink-flow' not in markup:
 }
 a.a-hero-symbol {display:block;cursor:pointer;line-height:0}
 a.a-hero-symbol:focus-visible {outline:2px solid #2859d6;outline-offset:4px;border-radius:16px}
+ .route-light {opacity:0;filter:drop-shadow(0 0 7px #498bff)}
+@media (prefers-reduced-motion:no-preference) {
+  .is-lit .route-light {animation:trace-light .95s ease-in-out both}
+  @keyframes trace-light {
+    0% {stroke-dashoffset:.16;opacity:0}
+    17%,77% {opacity:1}
+    100% {stroke-dashoffset:-1.02;opacity:0}
+  }
+}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const route = document.querySelector('a.a-hero-symbol');
-  const link = document.querySelector('.a-hero-next');
-  const ink = route.querySelector('.route-ink');
-  const tip = route.querySelector('.route-tip');
+  const target = document.getElementById('planning-process');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let amount = 0, frame, touchTimer, tapped = false;
-  const hovered = new Set();
-  function draw(t) {
-    const x = 243 + 27*t;
-    // Interpolate endpoints directly so neither axis overshoots.
-    const endX = 415 - 145*t, endY = 426 + 35*t;
-    const bx = 304 - 34*t, by = 426 - 32*t;
-    const angle = Math.atan2(endY-by,endX-bx)*180/Math.PI;
-    ink.setAttribute('d',`M118 172C118 99 171 57 248 57C326 57 380 98 380 165C380 229 337 251 ${290+20*t} 281C${248+22*t} 308 ${x} 337 ${x} 366C${x} ${414-38*t} ${265+5*t} ${426-45*t} ${bx} ${by}L${endX} ${endY}`);
-    tip.setAttribute('transform',`translate(${endX} ${endY}) rotate(${angle})`);
-  }
-  let target = 0, last = 0, velocity = 0;
-  function tick(now) {
-    const dt = Math.min(.05,Math.max(0,(now-last)/1000));
-    last = now;
-    const rate = 15, decay = Math.exp(-rate*dt);
-    const delta = amount-target, spring = velocity+rate*delta;
-    amount = target+(delta+spring*dt)*decay;
-    velocity = (velocity-rate*spring*dt)*decay;
-    if (Math.abs(amount-target)<.001 && Math.abs(velocity)<.02) {
-      amount = target;
-      velocity = frame = 0;
-    } else frame = requestAnimationFrame(tick);
-    draw(amount);
-  }
-  function update() {
-    target = Number(tapped || hovered.size > 0 || link.matches(':focus-visible') || route.matches(':focus-visible'));
-    if (reduced.matches) {
-      cancelAnimationFrame(frame);
-      velocity = frame = 0;
-      draw(amount = target);
-    } else if (!frame && target !== amount) {
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+  let frame = 0;
+  const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
+  for (const type of ['wheel','touchstart','pointerdown','keydown','resize','pagehide'])
+    window.addEventListener(type,cancel,{passive:true});
+  function glide(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+
+    cancel();
+    const start = window.scrollY;
+    const padding = document.querySelector('.site-header').getBoundingClientRect().height + 12;
+    const distance = target.querySelector('.process-panel').getBoundingClientRect().top - padding;
+    const duration = Math.min(1500,Math.max(850,650+Math.abs(distance)*.65));
+    const begin = performance.now();
+    function step(now) {
+      const t = reduced.matches ? 1 : Math.min(1,Math.max(0,(now-begin)/duration));
+      window.scrollTo({top:start+distance*(.5-.5*Math.cos(Math.PI*t)),behavior:'instant'});
+      if (t<1) frame = requestAnimationFrame(step);
+      else {
+        frame = 0;
+        target.focus({preventScroll:true});
+        history.replaceState(null,'','#planning-process');
+      }
     }
+    step(begin);
   }
-  for (const el of [route,link]) {
-    el.addEventListener('focus',update);
-    el.addEventListener('blur',update);
-    el.addEventListener('pointerenter', e => {
-      if (e.pointerType === 'touch') return;
-      hovered.add(el);
-      update();
-    });
-    el.addEventListener('pointerleave', () => { hovered.delete(el); update(); });
-    el.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'touch') return;
-      clearTimeout(touchTimer);
-      tapped = true;
-      update();
-      touchTimer = setTimeout(() => { tapped = false; update(); },850);
-    });
+  const light = () => {
+    if (!reduced.matches) route.classList.add('is-lit');
+  };
+  route.addEventListener('animationend',e => {
+    if (e.animationName === 'trace-light') route.classList.remove('is-lit');
+  });
+  for (const el of [route,document.querySelector('.a-hero-next')]) {
+    el.addEventListener('pointerenter',light);
+    el.addEventListener('focus',light);
+    el.addEventListener('click',glide,true);
   }
-  reduced.addEventListener('change',update);
 });
 </script>
 </head>""", 1)
