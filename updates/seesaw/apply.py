@@ -54,42 +54,78 @@ with TemporaryDirectory() as staging:
 markup = home.read_text(encoding="utf-8")
 start = markup.index('<svg class="a-question-route"')
 end = markup.index('</svg>', start) + len('</svg>')
-markup = markup[:start] + """<svg class="a-question-route" viewBox="0 0 600 520" fill="none">
-      <g stroke="#2859D6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M118 172c0-73 53-115 130-115 78 0 132 41 132 108 0 64-43 86-90 116-42 27-47 56-47 85v16c0 25 19 44 44 44h115" pathLength="1" class="route-line"/>
-        <path class="route-turn" pathLength="1" d="M402 426a52 52 0 0 1 52 52"/>
-        <path class="route-tip" d="M365 389l37 37-37 37"/>
-      </g>
-    </svg>""" + markup[end:]
-if 'class="route-line"' in markup and '.route-turn {' not in markup:
+markup = markup[:start] + """<svg class="a-question-route" viewBox="0 0 600 520" fill="none" stroke="#2859D6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+  <path class="route-ink" pathLength="1" d="M118 172C118 99 171 57 248 57C326 57 380 98 380 165C380 229 337 251 290 281C248 308 243 337 243 366C243 414 265 426 304 426L415 426"/>
+  <g class="route-tip" transform="translate(415 426)">
+    <path pathLength="1" d="M0 0L-38 -38"/>
+    <path pathLength="1" d="M0 0L-38 38"/>
+  </g>
+</svg>""" + markup[end:]
+if 'class="route-ink"' in markup and '@keyframes ink-flow' not in markup:
     markup = markup.replace('</head>', """<style>
-.route-turn { stroke-dasharray:1; stroke-dashoffset:1; }
-.route-tip { transform-origin:402px 478px; }
-.a-hero-grid:has(.a-hero-next:is(:focus-visible,:active,.touch-turn), .a-question-route:hover) .route-turn { stroke-dashoffset:0; }
-.a-hero-grid:has(.a-hero-next:is(:focus-visible,:active,.touch-turn), .a-question-route:hover) .route-tip { transform:rotate(90deg); }
-@media (hover:hover) {
-  .a-hero-grid:has(.a-hero-next:hover) .route-turn { stroke-dashoffset:0; }
-  .a-hero-grid:has(.a-hero-next:hover) .route-tip { transform:rotate(90deg); }
-}
 @media (prefers-reduced-motion:no-preference) {
-  .route-line { stroke-dasharray:1; animation:route-draw .85s ease-in-out both; }
-  .route-tip { animation:route-show .15s .8s both; transition:transform .35s ease-in-out; }
-  .route-turn { transition:stroke-dashoffset .35s ease-in-out; animation:route-show .15s .8s both; }
-  @keyframes route-draw { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
-  @keyframes route-show { from {opacity:0} to {opacity:1} }
+  .route-ink,.route-tip path {stroke-dasharray:1 2}
+  .route-ink {animation:ink-flow 1.18s cubic-bezier(.43,.03,.24,1) both}
+  .route-tip path {animation:ink-flow .26s 1.08s cubic-bezier(.18,.7,.25,1) both}
+  @keyframes ink-flow {
+    0% {stroke-dashoffset:1;opacity:0}
+    5% {opacity:1}
+    100% {stroke-dashoffset:0;opacity:1}
+  }
 }
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  const route = document.querySelector('.a-question-route');
   const link = document.querySelector('.a-hero-next');
-  link?.addEventListener('click', () => {
-    if (!matchMedia('(hover:none) and (prefers-reduced-motion:no-preference)').matches) return;
-    link.classList.add('touch-turn');
-    setTimeout(() => link.classList.remove('touch-turn'), 800);
-  });
+  const ink = route.querySelector('.route-ink');
+  const tip = route.querySelector('.route-tip');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let amount = 0, frame, touchTimer, tapped = false;
+  const hovered = new Set();
+  function draw(t) {
+    const x = 243 + 27*t;
+    const angle = Math.PI*t/2;
+    const dx = Math.cos(angle), dy = Math.sin(angle);
+    const bx = x + 61*(1-t), by = 426 - 32*t;
+    const length = 111 - 44*t;
+    const endX = bx + length*dx, endY = by + length*dy;
+    const handle = 39 - 29*t;
+    ink.setAttribute('d','M118 172C118 99 171 57 248 57C326 57 380 98 380 165C380 229 337 251 '+(290+20*t)+' 281C'+(248+22*t)+' 308 '+x+' 337 '+x+' 366C'+x+' '+(414-38*t)+' '+(bx-handle*dx)+' '+(by-handle*dy)+' '+bx+' '+by+'L'+endX+' '+endY);
+    tip.setAttribute('transform','translate('+endX+' '+endY+') rotate('+90*t+')');
+  }
+  function update() {
+    const target = Number(tapped || hovered.size > 0 || link.matches(':focus-visible'));
+    cancelAnimationFrame(frame);
+    const from = amount, start = performance.now();
+    if (reduced.matches || from === target) return draw(amount = target);
+    function tick(now) {
+      const u = Math.min(1,Math.max(0,(now-start)/(target ? 480 : 420)));
+      amount = from + (target-from)*u*u*(3-2*u);
+      draw(amount);
+      if (u < 1) frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  for (const el of [route,link]) {
+    el.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'touch') return;
+      hovered.add(el);
+      update();
+    });
+    el.addEventListener('pointerleave', () => { hovered.delete(el); update(); });
+    el.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'touch') return;
+      clearTimeout(touchTimer);
+      tapped = true;
+      update();
+      touchTimer = setTimeout(() => { tapped = false; update(); },850);
+    });
+  }
+  link.addEventListener('focus',update);
+  link.addEventListener('blur',update);
+  reduced.addEventListener('change',update);
 });
 </script>
 </head>""", 1)
 home.write_text(markup, encoding="utf-8")
-
-
