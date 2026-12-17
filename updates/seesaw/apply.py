@@ -96,21 +96,25 @@ a.a-hero-symbol:focus-visible {outline:2px solid #2859d6;outline-offset:4px;bord
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const route = document.querySelector('a.a-hero-symbol');
-  const target = document.getElementById('planning-process');
+  const duration = 700;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0;
   const cancel = () => { cancelAnimationFrame(frame); frame = 0; };
   for (const type of ['wheel','touchstart','pointerdown','keydown','resize','pagehide'])
     window.addEventListener(type,cancel,{passive:true});
   function glide(event) {
+    const anchor = event.currentTarget.hash;
+    const target = document.getElementById(anchor.slice(1));
+    if (!target) return;
+    // Avoid a second scroll from the older app.js anchor handler.
+    event.stopImmediatePropagation();
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
 
     cancel();
     const start = window.scrollY;
     const padding = document.querySelector('.site-header').getBoundingClientRect().height + 12;
-    const distance = target.querySelector('.process-panel').getBoundingClientRect().top - padding;
-    const duration = Math.min(1500,Math.max(850,650+Math.abs(distance)*.65));
+    const distance = (target.querySelector('.process-panel') || target).getBoundingClientRect().top - padding;
     const begin = performance.now();
     function step(now) {
       const t = reduced.matches ? 1 : Math.min(1,Math.max(0,(now-begin)/duration));
@@ -119,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else {
         frame = 0;
         target.focus({preventScroll:true});
-        history.replaceState(null,'','#planning-process');
+        history.replaceState(null,'',anchor);
       }
     }
     step(begin);
@@ -133,6 +137,8 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const el of [route,document.querySelector('.a-hero-next')]) {
     el.addEventListener('pointerenter',light);
     el.addEventListener('focus',light);
+  }
+  for (const el of document.querySelectorAll('.a-hero-symbol, .a-hero-next, #planning-process .a-process a[href^="#"]')) {
     el.addEventListener('click',glide,true);
   }
 });
