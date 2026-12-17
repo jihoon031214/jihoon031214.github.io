@@ -50,6 +50,16 @@ with TemporaryDirectory() as staging:
         bundle.extractall(staging)
     run([executable, str(Path(staging) / "kdm/apply.py"), str(site)], check=True)
 
+# Install the portfolio artwork separately from the submitted proposal.
+cover = "kdm-thumbnail-v2.webp"
+copyfile(assets / cover, site / "assets" / cover)
+for page in (site / "a/projects/index.html", site / "a/projects/PRJ-05/index.html"):
+    content = page.read_text(encoding="utf-8")
+    content = re.sub(r'<img [^>]*src="/assets/kdm-formal.svg"[^>]*>',
+                     f'<img src="/assets/{cover}" alt="KDM 금융 데이터 플랫폼 리뉴얼 · 데이터 탐색을 더 명확하게." width="1600" height="1000" loading="eager">',
+                     content)
+    page.write_text(content, encoding="utf-8")
+
 # Animate only the home hero, preserving the separate contact symbol.
 markup = home.read_text(encoding="utf-8")
 start = markup.index('<svg class="a-question-route"')
