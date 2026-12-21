@@ -15,6 +15,7 @@ def update_totals(html):
     return re.sub(r"열람 항목 (\d+)개", lambda m: f"열람 항목 {int(m[1]) + 2}개", html)
 
 card = (assets / "card.html").read_text(encoding="utf-8")
+card = card.replace("졸업작품 · 팀 프로젝트", "졸업작품")
 if 'id="PRJ-06"' in listing:
     start = listing.rfind('<article', 0, listing.index('id="PRJ-06"'))
     end = listing.index('</article>', start) + len('</article>')
