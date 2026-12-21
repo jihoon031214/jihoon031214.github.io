@@ -60,6 +60,27 @@ for page in (site / "a/projects/index.html", site / "a/projects/PRJ-05/index.htm
                      content)
     page.write_text(content, encoding="utf-8")
 
+# SEESAW portfolio cover and result links
+art = "seesaw-thumbnail-v2.webp"
+copyfile(assets / art, site / "assets" / art)
+for page in (project_list, detail):
+    html = page.read_text()
+    html = re.sub(r'<img src="/assets/seesaw-thumbnail.webp"[^>]*>', f'<img src="/assets/{art}" alt="SEESAW · 바다가 담긴 앨범과 CD, 흰 꽃다발" width="1600" height="1000">', html)
+    for label, arrow in (("뮤직비디오 본편 보기","→"), ("인터랙티브 웹 보기","↗"), ("전체 프로젝트로 돌아가기","→")):
+        html = html.replace('>'+label+'</a>', '>'+label+' <span class="doc-open-arrow" aria-hidden="true">'+arrow+'</span></a>')
+    html = html.replace('</head>',"""<style>
+body.refined-site.a-feedback .project-document-actions[aria-label="SEESAW 결과물"] {
+  margin-top:32px; flex-wrap:wrap; row-gap:10px;
+}
+@media(max-width:680px){
+  body.refined-site.a-feedback .project-document-actions[aria-label="SEESAW 결과물"] {margin-top:24px}
+}
+@media(max-width:440px){
+  body.refined-site.a-feedback [aria-label="SEESAW 결과물"] .document-button {width:100%;justify-content:space-between;box-sizing:border-box}
+}
+</style></head>""")
+    page.write_text(html)
+
 # Animate only the home hero, preserving the separate contact symbol.
 markup = home.read_text(encoding="utf-8")
 start = markup.index('<svg class="a-question-route"')
