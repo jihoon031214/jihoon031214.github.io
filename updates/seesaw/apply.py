@@ -69,6 +69,10 @@ for page in (project_list, detail):
     for label, arrow in (("뮤직비디오 본편 보기","→"), ("인터랙티브 웹 보기","↗"), ("전체 프로젝트로 돌아가기","→")):
         html = html.replace('>'+label+'</a>', '>'+label+' <span class="doc-open-arrow" aria-hidden="true">'+arrow+'</span></a>')
     html = html.replace('</head>',"""<style>
+#PRJ-06 .project-list-info h2.project-display-title,
+body.refined-site.a-feedback .detail-hero-grid h1.project-display-title {margin-bottom:0}
+#PRJ-06 .project-list-info h2.project-display-title + p,
+body.refined-site.a-feedback .detail-hero-grid h1.project-display-title + p.body-copy {margin-top:clamp(8px,1vw,12px)}
 body.refined-site.a-feedback .project-document-actions[aria-label="SEESAW 결과물"] {
   margin-top:32px; flex-wrap:wrap; row-gap:10px;
 }
