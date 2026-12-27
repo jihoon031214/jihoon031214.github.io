@@ -14,6 +14,7 @@ for name in ('resume', 'introduction'):
 for path in site.rglob('*.html'):
     text = path.read_text(encoding='utf-8')
     updated = re.sub(r'(/assets/(?:resume|introduction)\.pdf)(?:\?[^"\'<> ]*)?', r'\1?v=20261209-documents', text)
+    updated = updated.replace('/assets/introduction.pdf?v=20261209-documents', '/assets/introduction.pdf?v=ee661badf6e4')
     if path.as_posix().endswith('/a/about/index.html'):
         updated = re.sub(r'<div class="document-action-group">(<a\b[^>]*data-document="(?:이력서|자기소개서)"[^>]*>.*?</a>)<a\b[^>]*class="document-file-download"[^>]*>.*?</a></div>', r'\1', updated)
         updated = re.sub(r'<style id="document-download-actions">.*?</style>', '', updated)
